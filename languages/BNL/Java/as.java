@@ -16,5 +16,5 @@ public class One extends Bit { }
 public abstract class Rest { }
 public class Integer extends Rest { }
 public class Rational extends Rest {
-    Bits bits
+    public Bits bits
 }
