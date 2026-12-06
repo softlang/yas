@@ -237,7 +237,7 @@ markdown(S, R) :-
     ( R.reasons == [] -> true ; nl(S) ),
     C = R.collected,
     % Ueber's "files" counts elementOf declarations (file-language pairs), not
-    % distinct files.
+    % distinct files; ueber-inventory.py adds the distinct count.
     format(S, "| Language declarations | File memberships | Functions | Function applications |~n|---:|---:|---:|---:|~n", []),
     format(S, "| ~w | ~w | ~w | ~w |~n~n", [C.languages, C.files, C.functions, C.function_applications]),
     format(S, "| Phase | Checked | Passed | Failed |~n|---|---:|---:|---:|~n", []),
