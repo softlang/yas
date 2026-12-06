@@ -2,7 +2,7 @@ build:
 	javac *.java
 
 test:
-	java TurnstileDemo > output.txt
+	java Demo > output.txt
 	diff baseline.txt output.txt
 
 clean:
