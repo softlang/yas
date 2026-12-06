@@ -11,6 +11,7 @@ name: CI
 # (distinct and undeclared files, stale baselines); what it finds is reported, not a failure.
 # On master, the publish job turns the report of the pinned version into a
 # web page on the gh-pages branch (GitHub Pages).
+# The incremental job tests dependency-aware verification against a full run.
 
 on:
   push:
@@ -100,6 +101,51 @@ jobs:
         with:
           name: ueber-verification-ffi
           path: out/
+
+  incremental:
+    # Dependency-aware verification (.github/ci/ueber-deps.pl) in shadow
+    # mode: select the checks the changes since an earlier commit affect,
+    # then run everything anyway and fail if the selection missed a check
+    # whose outcome changed. The verify jobs above remain the gate; this job
+    # keeps testing the selection on every push. The dependency map of each
+    # commit is kept in the Actions cache for the next one.
+    name: Incremental verification, checked against a full run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Restore the dependency map of an earlier commit
+        uses: actions/cache/restore@v4
+        with:
+          path: ueber-deps  # same path as when saved, or the cache does not match
+          key: ueber-deps-${{ github.sha }}
+          restore-keys: ueber-deps-
+
+      - name: Build the container
+        run: docker build -t yas-incremental .
+
+      - name: Select and compare with a full run
+        run: bash .github/ci/ueber-incremental.sh yas-incremental ueber-deps out
+
+      - name: Publish the result on the run page
+        if: always()
+        run: cat out/incremental.md >> "$GITHUB_STEP_SUMMARY" || echo "no report produced"
+
+      - name: Keep this commit's dependency map
+        if: always() && hashFiles('out/deps.pl.gz') != ''
+        run: |
+          rm -rf ueber-deps && mkdir ueber-deps
+          cp out/deps.pl.gz out/commit ueber-deps/
+
+      - name: Save it in the cache
+        if: always() && hashFiles('ueber-deps/deps.pl.gz') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ueber-deps
+          key: ueber-deps-${{ github.sha }}
 
   publish:
     name: Publish the verification report
