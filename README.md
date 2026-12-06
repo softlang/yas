@@ -10,7 +10,7 @@ A software language repository (SLR) is a software repository for software langu
 
 # Build and test
 
-* Requires SWI-Prolog 7.2.3
+* Requires SWI-Prolog; tested with 7.6.4 up to 10.1.16 (originally developed with 7.2.3)
 * Tested on Mac OS X 10.11.4
 * See Makefile
 
