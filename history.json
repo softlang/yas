@@ -22,5 +22,29 @@
    "skipped": 3,
    "total": 2697
   }
+ },
+ {
+  "commit": "c360145474fc84ac8776b02a2056e1bd615d3e43",
+  "date": "2026-12-06",
+  "result": "PASS",
+  "real_percent": 65.4,
+  "really_checked": 1504,
+  "runnable": 2300,
+  "seconds": 18,
+  "assurance": {
+   "checked": 1471,
+   "declaration": 397,
+   "failed": 0,
+   "foreign_checked": 0,
+   "loaded": 220,
+   "not_run": 0,
+   "parsed_only": 30,
+   "partly_checked": 33,
+   "read_only": 543,
+   "really_checked": 1504,
+   "runnable": 2300,
+   "skipped": 3,
+   "total": 2697
+  }
  }
 ]
