@@ -9,6 +9,8 @@ name: CI
 # A separate job also runs the Java, Python and Haskell checks (ffi mode).
 # After each run, ueber-inventory.py compares the declarations with git
 # (distinct and undeclared files, stale baselines); what it finds is reported, not a failure.
+# On master, the publish job turns the report of the pinned version into a
+# web page on the gh-pages branch (GitHub Pages).
 
 on:
   push:
@@ -98,3 +100,48 @@ jobs:
         with:
           name: ueber-verification-ffi
           path: out/
+
+  publish:
+    name: Publish the verification report
+    needs: verify
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-report
+      cancel-in-progress: false
+    steps:
+      - name: Check out the repository with its history
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Fetch the report of the pinned toolchain
+        uses: actions/download-artifact@v4
+        with:
+          name: ueber-verification-swi-10.0.2
+          path: out
+
+      - name: Check out the gh-pages branch
+        run: |
+          if git fetch origin gh-pages; then
+            git worktree add site FETCH_HEAD --detach
+          else
+            git worktree add site --detach
+            git -C site checkout --orphan gh-pages
+            git -C site rm -rfq .
+          fi
+
+      - name: Build the page
+        run: python3 .github/ci/health-page.py out site
+
+      - name: Push the page
+        run: |
+          cd site
+          touch .nojekyll
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Report for ${GITHUB_SHA::7}" || exit 0
+          git push origin HEAD:gh-pages
