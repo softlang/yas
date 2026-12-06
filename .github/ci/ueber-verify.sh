@@ -9,7 +9,7 @@
 #
 # Usage: ueber-verify.sh [OUTDIR]   (default: current directory)
 # UEBER_MODE=ffi runs the foreign (Java, Python, Haskell) checks as well; the
-# components must have been built first.
+# components must have been built first (see ueber-verify-ffi.sh).
 # Writes OUTDIR/ueber-verification.log, ueber-classes.tsv, ueber-report.json,
 # ueber-report.md.
 
